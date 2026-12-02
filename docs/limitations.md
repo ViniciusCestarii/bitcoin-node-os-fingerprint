@@ -14,6 +14,26 @@ returns the closest match with a confidence score. It is not a fact.
 - **Shared kernels blur classes.** Android shares Linux's kernel, macOS/iOS
   share XNU, so nmap can confuse them.
 
+## IPv6 has far more Unknowns
+
+nmap's IPv6 database is much smaller than its IPv4 one and has almost no
+modern Linux, so IPv6 hosts end up `Unknown` far more often. Fingerprints in
+nmap 7.993, counted by OS class (one fingerprint can count toward several
+kernel versions):
+
+| | IPv4 ([`nmap-os-db`](https://github.com/nmap/nmap/blob/v7.992/nmap-os-db)) | IPv6 (model in [`FPModel.cc`](https://github.com/nmap/nmap/blob/v7.992/FPModel.cc)) |
+| --- | --- | --- |
+| All | 6,108 | 398 (in 101 labels) |
+| Linux | 1,468 | 173 |
+| Linux 4.x | 129 | 41 |
+| Linux 5.x | 65 | 8 |
+| Linux 6.x | 25 | 2 |
+
+Both databases are built from fingerprints submitted by nmap users. If you
+run a machine whose OS you know for certain, you can help by scanning it
+(add `-6` for IPv6) and submitting the fingerprint at
+https://nmap.org/submit/.
+
 ## Results for one host are noisy
 
 The same host can get a different classification on another run. One host
