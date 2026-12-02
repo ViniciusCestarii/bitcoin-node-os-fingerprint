@@ -5,3 +5,4 @@ raw-scan*
 bitcoin_nodes-*.csv
 _site
 scripts/non-release-*
+nodes-snapshot-*.json
