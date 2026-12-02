@@ -2,14 +2,14 @@
 
 ## IPv6 OS detection: nmap 7.993 with two IPv6 patches (2026-12-02)
 
-The scanner now runs nmap 7.993 built from source, with two changes to IPv6 OS detection. In `scan-2026-11-01.csv`, 74% of reachable IPv6 hosts (421 of 569) were Unknown versus 5.4% for IPv4 (294 of 5429).
+The scanner now runs nmap 7.993 built from source, with two changes to IPv6 OS detection. Before this, the Docker image installed Debian's packaged nmap, which was 7.95, not the current release. In `scan-2026-11-01.csv`, 74% of reachable IPv6 hosts (421 of 569) were Unknown versus 5.4% for IPv4 (294 of 5429).
 
 - **Novelty threshold 15 → 100** (`FP_NOVELTY_THRESHOLD` in `FPEngine.h`). Stock nmap discards an IPv6 guess when the host looks unlike its training data, even if the guess scores 99%. See https://nmap.org/book/osdetect-guess.html#osdetect-guess-ipv6. Novelty of 100 or more (seen up to 2160) is still rejected.
 - **Tie-break** (`nmap-patches/ipv6-tie-break.patch`, `classify()` in `FPEngine.cc`). Stock nmap gives no match whenever a second label scores within 90% of the top one. The patch ignores a tied label whose novelty is at or above the threshold, or whose OS family matches the top label's (e.g. two Linux kernel ranges). A tie with a plausible label from another family still gives no match.
 
 The goal of these two patches is to make nmap treat IPv6 guesses more like IPv4 guesses.
 
-IPv6 guesses go through the same 70% accuracy filter as IPv4. IPv4 is unaffected. IPv6 results before the first scan with this build are not comparable.
+IPv6 guesses go through the same 70% accuracy filter as IPv4. IPv6 results before the first scan with this build are not comparable. IPv4 results may also differ because of the nmap upgrade.
 
 Re-probing 50 of the 421 Unknown IPv6 hosts from the scan server with this build:
 
@@ -21,6 +21,8 @@ Re-probing 50 of the 421 Unknown IPv6 hosts from the scan server with this build
 - 2 matched even with stock thresholds.
 
 So the patches label roughly 6 in 50 IPv6 Unknowns.
+
+Over all reachable IPv6 hosts, Unknown dropped from 75% (424 of 564 in `scan-2026-12-01.csv`) to 62% with this build. macOS and BSD are now detected on IPv6, the earlier scan had only Linux, Windows and Unknown.
 
 The main limitation is nmap's much smaller IPv6 database. See [`docs/limitations.md`](docs/limitations.md).
 
