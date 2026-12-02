@@ -1,5 +1,29 @@
 # Changelog
 
+## IPv6 OS detection: nmap 7.993 with two IPv6 patches (2026-12-02)
+
+The scanner now runs nmap 7.993 built from source, with two changes to IPv6 OS detection. In `scan-2026-11-01.csv`, 74% of reachable IPv6 hosts (421 of 569) were Unknown versus 5.4% for IPv4 (294 of 5429).
+
+- **Novelty threshold 15 → 100** (`FP_NOVELTY_THRESHOLD` in `FPEngine.h`). Stock nmap discards an IPv6 guess when the host looks unlike its training data, even if the guess scores 99%. See https://nmap.org/book/osdetect-guess.html#osdetect-guess-ipv6. Novelty of 100 or more (seen up to 2160) is still rejected.
+- **Tie-break** (`nmap-patches/ipv6-tie-break.patch`, `classify()` in `FPEngine.cc`). Stock nmap gives no match whenever a second label scores within 90% of the top one. The patch ignores a tied label whose novelty is at or above the threshold, or whose OS family matches the top label's (e.g. two Linux kernel ranges). A tie with a plausible label from another family still gives no match.
+
+The goal of these two patches is to make nmap treat IPv6 guesses more like IPv4 guesses.
+
+IPv6 guesses go through the same 70% accuracy filter as IPv4. IPv4 is unaffected. IPv6 results before the first scan with this build are not comparable.
+
+Re-probing 50 of the 421 Unknown IPv6 hosts from the scan server with this build:
+
+- 16 no longer answered on their port (likely rotating IPv6 addresses).
+- 20 scored below 70. (nmap has a much smaller IPv6 database)
+- 5 that were rejected only for novelty and are now labelled, mostly "Linux 3.12 - 4.14" at novelty around 64.
+- 3 had novelty of 100 or more.
+- 4 were ties between different OS families. The tie-break resolved 1 of them (Windows 7 at 100%).
+- 2 matched even with stock thresholds.
+
+So the patches label roughly 6 in 50 IPv6 Unknowns.
+
+The main limitation is nmap's much smaller IPv6 database. See [`docs/limitations.md`](docs/limitations.md).
+
 ## Darwin-based OS guesses classified as macOS (2026-12-01)
 
 From `scan-2026-12-01.csv` on, any guess with a Darwin version (including "Apple iOS"/"tvOS") counts as macOS instead of Other/Device, since nmap can't reliably tell them apart and they are most likely Macs, not phones or TVs, running a node. Earlier scans are not re-classified.

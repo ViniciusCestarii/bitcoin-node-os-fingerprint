@@ -1,0 +1,32 @@
+--- a/FPEngine.cc
++++ b/FPEngine.cc
+@@ -1069,6 +1069,29 @@
+         novelty_of(features, labels[i].label), labels[i].label, FPR->matches[i]->OS_name);
+     }
+   }
++  /* Patched for os-fingerprinting-bitcoin-nodes: stock nmap gives no match
++     whenever another label scores within 90% of the top one. Ignore tied
++     labels that are implausible (novelty at or above the threshold) or that
++     are the same OS family as the top label, e.g. two Linux kernel ranges. */
++  if (FPR->num_perfect_matches > 1) {
++    const char *top_family = FPR->matches[0]->OS_class.empty() ? NULL :
++      FPR->matches[0]->OS_class[0].OS_Family;
++    int rivals = 0;
++    for (i = 1; i < FPR->num_perfect_matches; i++) {
++      const char *family = FPR->matches[i]->OS_class.empty() ? NULL :
++        FPR->matches[i]->OS_class[0].OS_Family;
++      if (novelty_of(features, labels[i].label) >= FP_NOVELTY_THRESHOLD)
++        continue;
++      if (top_family != NULL && family != NULL && strcmp(top_family, family) == 0)
++        continue;
++      rivals++;
++    }
++    if (o.debugging > 1)
++      log_write(LOG_PLAIN, "%d tied labels, %d plausible from another OS family.\n",
++        FPR->num_perfect_matches, rivals);
++    if (rivals == 0)
++      FPR->num_perfect_matches = 1;
++  }
+   if (FPR->num_perfect_matches == 0) {
+     FPR->overall_results = OSSCAN_NOMATCHES;
+   } else if (FPR->num_perfect_matches == 1) {
