@@ -144,6 +144,9 @@
   .hbars .val { font-size: 13px; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .hbars .val .n { color: var(--text-muted); font-size: 12px; margin-left: 6px; }
   .hrow { display: contents; }
+  .hstack { display: flex; gap: 2px; height: 18px; min-width: 120px; }
+  .hstack .seg { min-height: 0; min-width: 0; border-radius: 2px; }
+  .hstack .seg-label { font-size: 11px; padding: 0; }
 
   /* stacked columns */
   .chart-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 16px; }
@@ -585,6 +588,94 @@
     return block;
   }
 
+  // OS by node version for one scan, loaded on demand: the enriched JSON also
+  // carries the per-AS node lists, so only the selected scan is fetched.
+  function versionsCard(scan) {
+    const body = el("div", { class: "scroll-x" }, [el("p", { class: "cap", text: "Loading node versions…" })]);
+    const card = el("div", { class: "card" }, [
+      el("h2", { text: "OS class by node version" }),
+      body
+    ]);
+    const note = (text) => body.replaceChildren(el("p", { class: "cap", text }));
+    // the enriched data folds Solaris and Other into Other/Device
+    const key = (o) => o === "Other" ? "Other/Device" : o;
+
+    const show = (d) => {
+      const v = d.versions;
+      if (!v) return note("No node user agents were recorded for this scan, so versions are unknown.");
+      const all = d.os.map((_, i) => v.groups.reduce((n, g) => n + g.counts[i], 0));
+      const classes = d.os.map((o, i) => ({ key: key(o), i }))
+        .sort((a, b) => OS_ORDER.indexOf(a.key) - OS_ORDER.indexOf(b.key));
+      const hidden = new Set();
+      const chart = el("div");
+      const legendEl = el("div", { class: "legend" });
+      const info = el("p", { class: "cap" });
+      const draw = () => {
+        const shown = classes.filter((o) => !hidden.has(o.key));
+        const grid = el("div", { class: "hbars" });
+        for (const g of [...v.groups, { name: "All matched", counts: all }]) {
+          const total = shown.reduce((n, o) => n + g.counts[o.i], 0);
+          const stack = el("div", { class: "hstack" });
+          for (const o of shown) {
+            const c = g.counts[o.i];
+            if (!c) continue;
+            const share = pctNum(c, total);
+            const seg = el("div", { class: "seg", style: `flex:${share} 1 0;background:${OS_COLOR[o.key]}` });
+            if (o.key === "Linux" && share > 14) seg.append(el("span", { class: "seg-label", text: share.toFixed(0) + "%" }));
+            stack.append(tip(seg, `<div class="t-title"><span class="swatch" style="background:${OS_COLOR[o.key]}"></span>${o.key}</div>
+                                   <div class="t-row">${g.name}: ${num(c)} nodes · ${pct(c, total)}${hidden.size ? " of shown" : ""}</div>`));
+          }
+          grid.append(
+            el("div", { class: "name", text: g.name }),
+            stack,
+            el("div", { class: "val", html: `<span class="n">n=${num(g.counts.reduce((a, b) => a + b, 0))}</span>` })
+          );
+        }
+        chart.replaceChildren(grid);
+        info.textContent = "Share of reachable nodes per version"
+          + (hidden.size ? `, rescaled to the ${shown.length} still shown (hidden: ${[...hidden].join(", ")})` : "")
+          + (v.matched < d.reachable ? ` · version known for ${num(v.matched)} of ${num(d.reachable)}` : "")
+          + ". Click a class below to hide it";
+        hideTip();
+      };
+      const drawLegend = () => {
+        legendEl.replaceChildren();
+        for (const { key: k } of classes) {
+          const off = hidden.has(k);
+          const btn = el("button", {
+            class: "legend-toggle" + (off ? " off" : ""),
+            type: "button",
+            "aria-pressed": off ? "false" : "true",
+            title: off ? `Show ${k}` : `Hide ${k}`
+          }, [
+            el("span", { class: "swatch", style: `background:${OS_COLOR[k]}` }),
+            el("span", { text: k })
+          ]);
+          btn.addEventListener("click", () => {
+            // never let the last visible class be switched off
+            if (!off && hidden.size === classes.length - 1) return;
+            if (off) hidden.delete(k); else hidden.add(k);
+            draw();
+            drawLegend();
+          });
+          legendEl.append(btn);
+        }
+        const reset = el("button", { class: "legend-reset", type: "button", text: "Show all" });
+        reset.addEventListener("click", () => { hidden.clear(); draw(); drawLegend(); });
+        if (hidden.size) legendEl.append(reset);
+      };
+      drawLegend();
+      draw();
+      body.replaceChildren(info, chart, legendEl);
+    };
+
+    fetch(`${DATA_DIR}/enriched/${scan.name.replace(".csv", ".json")}`)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(show)
+      .catch(() => note("Could not load node versions for this scan."));
+    return card;
+  }
+
   /* ---------- render ---------- */
   function render(scans, selectedKey) {
     const scan = scans.find((s) => s.key === selectedKey) || scans[scans.length - 1];
@@ -644,6 +735,8 @@
       })
     ]));
 
+    frag.append(versionsCard(scan));
+
     /* composition over time */
     if (scans.length > 1) {
       frag.append(el("div", { class: "card" }, [
@@ -702,7 +795,7 @@
     });
     tableCard.append(
       el("h2", { text: "Table view" }),
-      el("p", { class: "cap", text: "Every number in the charts above, all monthly scans." }),
+      el("p", { class: "cap", text: "Every number in the charts above except node versions, all monthly scans." }),
       toggle, tv
     );
     frag.append(tableCard);
