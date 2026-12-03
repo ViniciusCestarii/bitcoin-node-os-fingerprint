@@ -2,19 +2,16 @@
 #
 # Build the GitHub Pages output into _site/.
 #
-# The page needs two things at runtime: the scan CSVs and a list of which
-# CSVs exist. Both are produced here instead of being committed, so data/
-# stays the single source of truth and the CSVs are never duplicated in git.
+# Everything the page loads at runtime is produced here instead of being
+# committed, so data/ stays the single source of truth.
 #
-#   _site/index.html        the page
-#   _site/versions.html     OS by node version, per scan
-#   _site/as-map.html       OS by autonomous system and country, per scan
-#   _site/vendor/           d3 and the country shapes those two pages use
-#   _site/data/scan-*.csv   copies of the committed scans
-#   _site/data/index.json   generated manifest listing those filenames
-#   _site/data/enriched/    per-scan AS, country and version data, built from
-#                           the committed data/enrich-*.csv files
-#   _site/pages/index.html  redirect, keeps the old /pages/ URL working
+#   _site/index.html        the page, with style.css and app.js
+#   _site/vendor/           d3 and the country shapes for the map
+#   _site/data/*.csv        copies of the committed scans, for download
+#   _site/data/*.json       see data/build_site_data.py, plus index.json, a
+#                           manifest listing the scan CSVs
+#   _site/versions.html, _site/as-map.html, _site/pages/index.html
+#                           redirects, keep old URLs working
 #
 # Run locally with: scripts/build_pages.sh && python3 -m http.server -d _site
 
@@ -26,7 +23,7 @@ OUT_DIR="${1:-$REPO_DIR/_site}"
 rm -rf "$OUT_DIR"
 mkdir -p "$OUT_DIR/data" "$OUT_DIR/pages"
 
-cp "$REPO_DIR"/pages/*.html "$OUT_DIR/"
+cp "$REPO_DIR"/pages/{index.html,style.css,app.js} "$OUT_DIR/"
 cp -r "$REPO_DIR/pages/vendor" "$OUT_DIR/vendor"
 
 # Only the filtered per-scan CSVs are published; raw scans and the Bitnodes
@@ -42,8 +39,7 @@ fi
 
 cp "${scans[@]}" "$OUT_DIR/data/"
 
-# Manifest: replaces the GitHub contents API the page used to list data/ with.
-# The page itself decides which of these files it can plot.
+# Manifest of the published scan CSVs, legacy ones included.
 {
     printf '{\n  "generated": "%s",\n  "files": [\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     sep=""
@@ -54,17 +50,21 @@ cp "${scans[@]}" "$OUT_DIR/data/"
     printf '\n  ]\n}\n'
 } > "$OUT_DIR/data/index.json"
 
-# Per-scan AS, country and version data, from the frozen data/enrich-*.csv
-# files (see data/enrich_scan.py). Scans without one are skipped.
-python3 "$REPO_DIR/data/build_site_data.py" --out "$OUT_DIR/data/enriched" "${scans[@]}"
+# Scans without an enrich-*.csv (the legacy ones) are skipped.
+python3 "$REPO_DIR/data/build_site_data.py" --out "$OUT_DIR/data" "${scans[@]}"
 
-cat > "$OUT_DIR/pages/index.html" <<'HTML'
+redirect() { # file target
+    cat > "$OUT_DIR/$1" <<HTML
 <!doctype html>
 <meta charset="utf-8">
 <title>Redirecting</title>
-<meta http-equiv="refresh" content="0; url=../">
-<link rel="canonical" href="../">
-<p>This page moved to <a href="../">the site root</a>.</p>
+<meta http-equiv="refresh" content="0; url=$2">
+<link rel="canonical" href="$2">
+<p>This page moved to <a href="$2">the main page</a>.</p>
 HTML
+}
+redirect pages/index.html "../"
+redirect versions.html "./#versions"
+redirect as-map.html "./#networks"
 
 echo "build_pages: wrote $OUT_DIR with ${#scans[@]} scan file(s)"
