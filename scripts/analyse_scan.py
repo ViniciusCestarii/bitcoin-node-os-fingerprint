@@ -21,7 +21,7 @@ HOST_STATE_LEGEND = {
 }
 
 OS_CLASS_LEGEND = {
-    "Unknown": "nmap had no OS guess, or the guess scored below 70% accuracy.",
+    "Unknown": "nmap had no OS guess, or the guess scored below 85% (IPv4) or 70% (IPv6) accuracy.",
     "Other/Device": "guess matched a router/firewall/printer/appliance or similar, "
                      "likely a middlebox in front of the node rather than the node itself.",
     "Other": "guess matched an OS outside the tracked classes (Linux, Android, BSD, "

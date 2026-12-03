@@ -74,7 +74,8 @@ def main():
         count = 0
         for row in reader:
             os_class = classify(row["os_name"])
-            if os_class != "Unknown" and row["accuracy"] and int(row["accuracy"]) < 70:
+            min_accuracy = 70 if ":" in row["ip_address"] else 85
+            if os_class != "Unknown" and row["accuracy"] and int(row["accuracy"]) < min_accuracy:
                 os_class = "Unknown" # accuracy is too low
 
             writer.writerow([

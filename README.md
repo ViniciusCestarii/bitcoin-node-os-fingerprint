@@ -18,7 +18,7 @@ Published scans are in [`data/`](data) as `scan-*.csv`:
 | `accuracy` | nmap confidence in its raw guess (0-100), empty if no guess |
 | `host_state` | `reachable`, `unreachable`, `timeout` |
 
-- `Unknown`: no guess, or accuracy below 70%. `accuracy` is kept, so a low value explains the downgrade.
+- `Unknown`: no guess, or accuracy below 85% (IPv4) or 70% (IPv6). `accuracy` is kept, so a low value explains the downgrade.
 - `Other/Device`: router, firewall, printer or similar, likely a middlebox in front of the node.
 - `Other`: an OS outside the tracked classes.
 - `timeout`: nmap was killed before reporting. The host was never measured, so exclude it from reachability ratios.

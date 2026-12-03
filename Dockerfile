@@ -14,16 +14,20 @@ RUN curl -fsSLO https://nmap.org/dist/nmap-${NMAP_VERSION}.tar.bz2 \
     && tar xjf nmap-${NMAP_VERSION}.tar.bz2
 
 # Stock nmap drops any IPv6 guess whose novelty is 15 or more. Raise it to 100
-# so the top IPv6 label is reported and filtered at 70% like IPv4. See CHANGELOG.md.
+# so the top IPv6 label is reported and filtered at 70%. See CHANGELOG.md.
 #
 # Stock nmap also drops any IPv6 guess when another label scores within 90% of
 # it. The patch ignores tied labels with novelty at or above the threshold or
 # from the same OS family as the top label. See CHANGELOG.md.
+#
+# Stock nmap drops any IPv4 guess below 85%. The patch lowers that to 1% so the
+# best guess is always reported and filtered at 85%. See CHANGELOG.md.
 WORKDIR /src/nmap-${NMAP_VERSION}
 COPY nmap-patches/ /src/nmap-patches/
 RUN sed -i 's/^#define FP_NOVELTY_THRESHOLD 15.0$/#define FP_NOVELTY_THRESHOLD 100.0/' FPEngine.h \
     && grep -q '^#define FP_NOVELTY_THRESHOLD 100.0$' FPEngine.h \
     && patch -p1 --forward < /src/nmap-patches/ipv6-tie-break.patch \
+    && patch -p1 --forward < /src/nmap-patches/ipv4-guess-threshold.patch \
     && ./configure --without-zenmap --without-ndiff --without-nping --without-ncat \
     && make -j"$(nproc)" \
     && make install

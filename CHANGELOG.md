@@ -1,5 +1,15 @@
 # Changelog
 
+## IPv4 OS detection: guesses below 85% are now recorded (2026-12-03)
+
+Stock nmap discards any IPv4 match below 85% (`OSSCAN_GUESS_THRESHOLD` in `osscan.h`), even with `--osscan-guess`, so those hosts became Unknown with no accuracy and the 70% filter never affected IPv4. `nmap-patches/ipv4-guess-threshold.patch` lowers it to 1%, so nmap reports its best guess. (0 is not used because a 0% match makes nmap abort.)
+
+`scripts/filter_scan.py` now uses an 85% cutoff for IPv4, the same as stock nmap. The only change in the published data is that these Unknown hosts keep their `accuracy`, showing how close they were. IPv6 uses a different matcher and stays at 70%.
+
+The IPv4 cutoff is not lower because the weaker guesses look unreliable.
+
+I should have read the nmap code earlier instead of assuming anything about it lol. The 70% IPv4 filter was proudly filtering nothing this whole time.
+
 ## IPv6 OS detection: nmap 7.993 with two IPv6 patches (2026-12-02)
 
 The scanner now runs nmap 7.993 built from source, with two changes to IPv6 OS detection. Before this, the Docker image installed Debian's packaged nmap, which was 7.95, not the current release. In `scan-2026-11-01.csv`, 74% of reachable IPv6 hosts (421 of 569) were Unknown versus 5.4% for IPv4 (294 of 5429).
@@ -9,7 +19,7 @@ The scanner now runs nmap 7.993 built from source, with two changes to IPv6 OS d
 
 The goal of these two patches is to make nmap treat IPv6 guesses more like IPv4 guesses.
 
-IPv6 guesses go through the same 70% accuracy filter as IPv4. IPv6 results before the first scan with this build are not comparable. IPv4 results may also differ because of the nmap upgrade.
+IPv6 guesses go through the 70% accuracy filter. IPv6 results before the first scan with this build are not comparable. IPv4 results may also differ because of the nmap upgrade.
 
 Re-probing 50 of the 421 Unknown IPv6 hosts from the scan server with this build:
 

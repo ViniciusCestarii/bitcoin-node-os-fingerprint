@@ -6,8 +6,12 @@ nmap matches a host's TCP/IP stack behavior against a signature database and
 returns the closest match with a confidence score. It is not a fact.
 
 - **Unknown is expected.** It means nmap found no match it was confident in.
-- **Low-confidence guesses are dropped.** Anything under 70% accuracy becomes
-  `Unknown`.
+- **Low-confidence guesses are dropped.** Anything under 85% accuracy on IPv4, or
+  70% on IPv6, becomes `Unknown`. The cutoffs differ because the scores do: on
+  IPv4 it is the share of fingerprint tests that matched (85% is nmap's own
+  cutoff), on IPv6 it is a classifier score with no cutoff in nmap. 70% is our
+  choice, and the exact value matters little because IPv6 scores are almost
+  always either very high or very low.
 - **Middleboxes may distort fingerprints.** A router, firewall or NAT in front
   of the node may answer or alter some probes, mixing its fingerprint with the
   real machine's. This can lower accuracy and push more hosts into `Unknown`.

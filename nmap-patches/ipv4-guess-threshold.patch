@@ -1,0 +1,14 @@
+--- a/osscan.h
++++ b/osscan.h
+@@ -76,7 +76,10 @@
+ #define OSSCAN_TOOMANYMATCHES -2
+ 
+ /* We won't even consider matches with a lower accuracy than this */
+-#define OSSCAN_GUESS_THRESHOLD 0.85
++/* Patched for os-fingerprinting-bitcoin-nodes: stock value is 0.85. Weak
++   guesses are filtered in scripts/filter_scan.py. Not 0, because a match with
++   accuracy 0 makes match_fingerprint() abort. */
++#define OSSCAN_GUESS_THRESHOLD 0.01
+ 
+ /* The method used to calculate the Target::distance, included in OS
+    fingerprints. */

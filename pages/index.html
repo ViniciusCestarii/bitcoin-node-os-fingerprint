@@ -93,7 +93,7 @@
     <div class="card">
       <ul>
         <li>nmap's OS detection is a best-effort guess. A fingerprint can describe a router or firewall in front of the node, and single hosts can flip class between scans. Proportions are the reliable signal, not any single row.</li>
-        <li><strong>Unknown</strong> means no guess, or one below 70% accuracy. IPv6 has far more Unknowns because nmap's IPv6 database is much smaller.</li>
+        <li><strong>Unknown</strong> means no guess, or one with low accuracy. IPv6 has far more Unknowns because nmap's IPv6 database is much smaller.</li>
         <li><strong>Other / device</strong> covers routers, firewalls and similar, plus Solaris and other systems. The IP lookup shows the original class.</li>
         <li><strong>Timeout</strong> means nmap was stopped before reporting, so the host was not measured.</li>
         <li>Tor, I2P and CJDNS are not scanned. Two legacy two-port scans are excluded, but available below.</li>
