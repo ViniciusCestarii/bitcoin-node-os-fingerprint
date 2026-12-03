@@ -8,7 +8,7 @@
 #   _site/index.html        the page, with style.css and app.js
 #   _site/vendor/           d3 and the country shapes for the map
 #   _site/data/*.csv        copies of the committed scans, for download
-#   _site/data/*.json       see data/build_site_data.py, plus index.json, a
+#   _site/data/*.json       see scripts/build_site_data.py, plus index.json, a
 #                           manifest listing the scan CSVs
 #   _site/versions.html, _site/as-map.html, _site/pages/index.html
 #                           redirects, keep old URLs working
@@ -51,7 +51,7 @@ cp "${scans[@]}" "$OUT_DIR/data/"
 } > "$OUT_DIR/data/index.json"
 
 # Scans without an enrich-*.csv (the legacy ones) are skipped.
-python3 "$REPO_DIR/data/build_site_data.py" --out "$OUT_DIR/data" "${scans[@]}"
+python3 "$REPO_DIR/scripts/build_site_data.py" --out "$OUT_DIR/data" "${scans[@]}"
 
 redirect() { # file target
     cat > "$OUT_DIR/$1" <<HTML

@@ -1,9 +1,9 @@
-// Data is built by data/build_site_data.py. Values such as user agents and AS
+// Data is built by scripts/build_site_data.py. Values such as user agents and AS
 // names come from third parties, so they are only ever inserted as text.
 (async () => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  // names are positional: this is the OS order in data/build_site_data.py
+  // names are positional: this is the OS order in scripts/build_site_data.py
   const OS = ["Linux", "Windows", "Other / device", "BSD", "macOS", "Android", "Unknown"];
   const UNKNOWN = 6;
   const color = (i) => `var(--os${i})`;
@@ -503,7 +503,7 @@
   let drawTabs;
 
   /* ---------- lookup ---------- */
-  // same as shard() in data/build_site_data.py
+  // same as shard() in scripts/build_site_data.py
   function shard(ip) {
     let h = 0x811c9dc5;
     for (let i = 0; i < ip.length; i++) h = Math.imul(h ^ ip.charCodeAt(i), 0x01000193) >>> 0;

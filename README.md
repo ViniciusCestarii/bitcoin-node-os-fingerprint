@@ -23,7 +23,7 @@ Published scans are in [`data/`](data) as `scan-*.csv`:
 - `Other`: an OS outside the tracked classes.
 - `timeout`: nmap was killed before reporting. The host was never measured, so exclude it from reachability ratios.
 
-Each scan has an `enrich-*.csv` with the same date: one row per reachable node, looked up when the scan was made so it reflects the network at that time (`data/enrich_scan.py`):
+Each scan has an `enrich-*.csv` with the same date: one row per reachable node, looked up when the scan was made so it reflects the network at that time (`scripts/enrich_scan.py`):
 
 | column | values |
 | --- | --- |
@@ -44,7 +44,7 @@ Requires `nmap` and root.
 
    ```
    curl -fsSL -o nodes.json https://btcnodes.io/api/v1/snapshots/latest/
-   python3 data/snapshot_to_csv.py nodes.json nodes.csv
+   python3 scripts/snapshot_to_csv.py nodes.json nodes.csv
    ```
 
 2. Scan:
@@ -58,14 +58,13 @@ Requires `nmap` and root.
 3. Filter and classify:
 
    ```
-   cd data
-   python3 filter_scan.py raw-scan.csv filtered-scan.csv
+   python3 scripts/filter_scan.py data/raw-scan.csv data/filtered-scan.csv
    ```
 
 4. Print stats:
 
    ```
-   python3 analyse_scan.py filtered-scan.csv
+   python3 scripts/analyse_scan.py data/filtered-scan.csv
    ```
 
 ## Scan responsibly

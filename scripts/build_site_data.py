@@ -12,7 +12,7 @@ next to it (legacy scans never match) and writes:
 Offline: all lookups were frozen into enrich-*.csv by enrich_scan.py. Used by
 scripts/build_pages.sh.
 
-    python3 data/build_site_data.py --out _site/data data/scan-*.csv
+    python3 scripts/build_site_data.py --out _site/data data/scan-*.csv
 """
 import argparse
 import csv

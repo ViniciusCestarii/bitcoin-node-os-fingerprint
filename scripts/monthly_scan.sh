@@ -67,7 +67,7 @@ echo "[$DATE] Converting snapshot to CSV"
 docker run --rm \
     -v "$DATA_DIR:/app/data" \
     "$IMAGE_NAME" \
-    data/snapshot_to_csv.py "/app/data/$(basename "$NODES_JSON")" "/app/data/$(basename "$NODES_CSV")"
+    scripts/snapshot_to_csv.py "/app/data/$(basename "$NODES_JSON")" "/app/data/$(basename "$NODES_CSV")"
 
 echo "[$DATE] Running OS fingerprint scan"
 docker run --rm \
@@ -82,11 +82,11 @@ echo "[$DATE] Filtering scan"
 docker run --rm \
     -v "$DATA_DIR:/app/data" \
     "$IMAGE_NAME" \
-    data/filter_scan.py "/app/data/$(basename "$RAW_SCAN_CSV")" "/app/data/$(basename "$FILTERED_SCAN_CSV")"
+    scripts/filter_scan.py "/app/data/$(basename "$RAW_SCAN_CSV")" "/app/data/$(basename "$FILTERED_SCAN_CSV")"
 
 # Freeze AS, country and user agent per node now, so the site shows the
 # network as it was at scan time. Best effort: a failed download leaves the
-# scan without an enrich file (backfill later with data/enrich_scan.py).
+# scan without an enrich file (backfill later with scripts/enrich_scan.py).
 echo "[$DATE] Enriching scan"
 DB_DIR="$(mktemp -d)"
 trap 'rm -rf "$DB_DIR"' EXIT
@@ -98,7 +98,7 @@ if curl -fsSL -o "$DB_DIR/ip2asn.tsv.gz" https://iptoasn.com/data/ip2asn-combine
         -v "$DATA_DIR:/app/data" \
         -v "$DB_DIR:/app/db:ro" \
         "$IMAGE_NAME" \
-        data/enrich_scan.py "/app/data/$(basename "$FILTERED_SCAN_CSV")" "/app/data/$(basename "$ENRICH_CSV")" \
+        scripts/enrich_scan.py "/app/data/$(basename "$FILTERED_SCAN_CSV")" "/app/data/$(basename "$ENRICH_CSV")" \
         --ip2asn /app/db/ip2asn.tsv.gz --dbip /app/db/dbip.csv.gz \
         --snapshot "/app/data/$(basename "$NODES_JSON")" ||
         { echo "[$DATE] Enrichment failed, committing the scan without it"; rm -f "$ENRICH_CSV"; }

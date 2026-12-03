@@ -5,7 +5,7 @@ scan-YYYY-MM-DD.csv. Run once, when the scan is made, so the lookups
 describe the network as it was then instead of whatever the databases say
 at a later build:
 
-    python3 data/enrich_scan.py data/scan-2026-11-01.csv data/enrich-2026-11-01.csv \
+    python3 scripts/enrich_scan.py data/scan-2026-11-01.csv data/enrich-2026-11-01.csv \
         --ip2asn ip2asn-combined.tsv.gz --dbip dbip-country-lite-2026-11.csv.gz \
         --snapshot nodes-snapshot-2026-11-01.json
 

@@ -7,7 +7,7 @@ on:
       - "pages/**"
       - "data/scan-*.csv"
       - "data/enrich-*.csv"
-      - "data/build_site_data.py"
+      - "scripts/build_site_data.py"
       - "scripts/build_pages.sh"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

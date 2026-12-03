@@ -5,5 +5,6 @@ __pycache__
 README.md
 CHANGELOG.md
 scripts/*
+!scripts/*.py
 data/raw-scan*
 data/bitcoin_nodes-*.csv

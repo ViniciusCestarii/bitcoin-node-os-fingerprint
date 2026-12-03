@@ -41,9 +41,9 @@ COPY --from=nmap-build /usr/local/share/nmap /usr/local/share/nmap
 
 WORKDIR /app
 COPY os_fingerprint.py .
-COPY data/snapshot_to_csv.py data/snapshot_to_csv.py
-COPY data/filter_scan.py data/filter_scan.py
-COPY data/analyse_scan.py data/analyse_scan.py
-COPY data/enrich_scan.py data/enrich_scan.py
+COPY scripts/snapshot_to_csv.py scripts/snapshot_to_csv.py
+COPY scripts/filter_scan.py scripts/filter_scan.py
+COPY scripts/analyse_scan.py scripts/analyse_scan.py
+COPY scripts/enrich_scan.py scripts/enrich_scan.py
 
 ENTRYPOINT ["python3"]
