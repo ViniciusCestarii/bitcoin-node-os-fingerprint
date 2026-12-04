@@ -36,7 +36,7 @@ def host_timeout_seconds(host_timeout):
 
 def run_nmap(ip, port, host_timeout, ipv6=False):
     cmd = [
-        "nmap", "-O", "--osscan-guess", "-T4",
+        "nmap", "-O", "--osscan-guess", "-T4", "-n",
         "-PS" + str(port),
         "--host-timeout", host_timeout,
         "-p", port, "-oX", "-", ip,
