@@ -36,10 +36,16 @@ def host_timeout_seconds(host_timeout):
 
 def run_nmap(ip, port, host_timeout, ipv6=False):
     cmd = [
-        "nmap", "-O", "--osscan-guess", "-T4", "-n",
-        "-PS" + str(port),
-        "--host-timeout", host_timeout,
-        "-p", port, "-oX", "-", ip,
+        "nmap",
+        "-O",                           # OS detection
+        "--osscan-guess",               # report best guesses with % when no exact match
+        "-T4",                          # aggressive timing: shorter timeouts, more parallel probes
+        "-n",                           # skip reverse DNS lookup
+        "-PS" + str(port),              # host discovery via TCP SYN to the node port (ICMP often blocked)
+        "--host-timeout", host_timeout, # give up on a host after this long
+        "-p", port,                     # scan only the node port
+        "-oX", "-",                     # XML output to stdout for parsing
+        ip,
     ]
     if ipv6:
         cmd.insert(2, "-6")
