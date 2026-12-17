@@ -1,0 +1,56 @@
+--- a/osscan2.cc
++++ b/osscan2.cc
+@@ -1109,8 +1109,10 @@
+       if ((tport = target->ports.nextPort(tport, &port, IPPROTO_TCP, PORT_UNFILTERED)))
+         closedTCPPort = tport->portno;
+   } else {
+-    /* We'll just have to pick one at random :( */
+-    closedTCPPort = (get_random_uint() % 14781) + 30000;
++    /* Patched for os-fingerprinting-bitcoin-nodes because stock nmap picks a random
++       high port here. Behind a NAT that forwards only the Bitcoin port, the
++       router would answer it, not the node. -1 skips T5-T7. */
++    closedTCPPort = -1;
+   }
+ 
+   /* Now we should find a closed UDP port */
+@@ -1131,8 +1133,8 @@
+       if ((tport = target->ports.nextPort(NULL, &port, IPPROTO_UDP, PORT_UNFILTERED)))
+         closedUDPPort = tport->portno;
+   } else {
+-    /* Pick one at random.  Shrug. */
+-    closedUDPPort = (get_random_uint() % 14781) + 30000;
++    /* Patched: no random port, as above. -1 skips U1. */
++    closedUDPPort = -1;
+   }
+ 
+   FP = NULL;
+@@ -1457,7 +1459,7 @@
+   }
+ 
+   /* tudp */
+-  if (!hss->FP_TUdp) {
++  if (!hss->FP_TUdp && hss->closedUDPPort != -1) {
+     hss->addNewProbe(OFP_TUDP, 0);
+   }
+ 
+@@ -1486,7 +1488,7 @@
+ 
+   /* t1_7: t5_t7 */
+   for (i = 4; i < 7; i++) {
+-    if (!hss->FPtests[FP_T1_7_OFF + i]) {
++    if (!hss->FPtests[FP_T1_7_OFF + i] && hss->closedTCPPort != -1) {
+       hss->addNewProbe(OFP_T1_7, i);
+     }
+   }
+@@ -2038,7 +2040,10 @@
+     if (!hss->FPtests[i] &&
+         ((i >= 3 && i <= 7 && hss->openTCPPort != -1) ||
+          (i >= 8 && i <= 10 && hss->target->FPR->osscan_closedtcpport != -1) ||
+-         i >= 11)) {
++         /* Patched: U1 (11) must not count as "no response" when it was never
++            sent. */
++         (i == 11 && hss->closedUDPPort != -1) ||
++         i >= 12)) {
+       /* We create a Resp (response) attribute with value of N (no) because
+          it is important here to note whether responses were or were not
+          received */

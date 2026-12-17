@@ -1,5 +1,22 @@
 # Changelog
 
+## IPv4 OS detection: no more random port probes (2026-12-17)
+
+Even when scanning one port, `nmap -O` also sends TCP and UDP probes (T5-T7 and U1) to a random high port when it knows no closed one. Behind a NAT that forwards only the Bitcoin port, the router may answer them instead of the node. When nothing answers the UDP probe, nmap can count that against a match, even if a firewall just dropped it.
+
+`nmap-patches/ipv4-no-random-port.patch` removes those probes. The pings stay, even though a router can answer them too: dropping them raised Unknowns. IPv6 is unchanged.
+
+2,000 nodes were scanned back to back with the old and new builds, in random order. Of the 1,650 with the Bitcoin port open in both scans:
+
+- Unknown went from 98 (5.9%) to 66 (4.0%): 34 nodes gained a class and 2 lost it.
+- 35 nodes changed from one class to another, about the normal churn between two scans.
+- `accuracy` rose by about 2 points on average. That doesn't mean better guesses because with fewer tests counted, the same guess can score higher.
+- Other/Device rose from 32 to 46 nodes.
+
+The change is worth it because silence on a random port says little about a node's OS, and no longer counting it gives a third fewer Unknowns. As with every guess here, the new classes can't be verified.
+
+IPv4 `accuracy` and Unknown counts are not comparable with scans made before this change.
+
 ## IPv4 OS detection: guesses below 85% are now recorded (2026-12-03)
 
 Stock nmap discards any IPv4 match below 85% (`OSSCAN_GUESS_THRESHOLD` in `osscan.h`), even with `--osscan-guess`, so those hosts became Unknown with no accuracy and the 70% filter never affected IPv4. `nmap-patches/ipv4-guess-threshold.patch` lowers it to 1%, so nmap reports its best guess. (0 is not used because a 0% match makes nmap abort.)

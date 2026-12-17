@@ -22,12 +22,16 @@ RUN curl -fsSLO https://nmap.org/dist/nmap-${NMAP_VERSION}.tar.bz2 \
 #
 # Stock nmap drops any IPv4 guess below 85%. The patch lowers that to 1% so the
 # best guess is always reported and filtered at 85%. See CHANGELOG.md.
+#
+# Stock nmap also probes a random high port when it knows no closed one. The
+# patch removes those probes on IPv4. See CHANGELOG.md.
 WORKDIR /src/nmap-${NMAP_VERSION}
 COPY nmap-patches/ /src/nmap-patches/
 RUN sed -i 's/^#define FP_NOVELTY_THRESHOLD 15.0$/#define FP_NOVELTY_THRESHOLD 100.0/' FPEngine.h \
     && grep -q '^#define FP_NOVELTY_THRESHOLD 100.0$' FPEngine.h \
     && patch -p1 --forward < /src/nmap-patches/ipv6-tie-break.patch \
     && patch -p1 --forward < /src/nmap-patches/ipv4-guess-threshold.patch \
+    && patch -p1 --forward < /src/nmap-patches/ipv4-no-random-port.patch \
     && ./configure --without-zenmap --without-ndiff --without-nping --without-ncat \
     && make -j"$(nproc)" \
     && make install

@@ -74,10 +74,13 @@ to every node operator. Monthly is enough.
   connections (e.g. outbound-only nodes) show up as `unreachable` with no guess.
 - **Only IPv4 and IPv6.** Other Bitcoin address types (Tor, I2P, CJDNS) don't
   map to the real machine running the node.
-- **Only the Bitcoin port is probed.** Earlier scans also probed a closed
-  reference port, which suppressed correct matches (see
-  [`CHANGELOG.md`](../CHANGELOG.md)). The two scans made that way
-  (`scan-2026-07-06-legacy.csv`, `scan-2026-07-07-legacy.csv`) are kept as-is.
+- **Not every probe goes to the Bitcoin port.** Most do, but nmap also pings the
+  host, and on IPv6 sends a UDP probe to a random high port. A router or
+  firewall may answer those instead of the node.
+- **Older scans sent more probes.** IPv4 scans up to `scan-2026-12-01.csv` also
+  probed a random high port. The first two (`scan-2026-07-06-legacy.csv`,
+  `scan-2026-07-07-legacy.csv`) probed port 1 too, which suppressed correct
+  matches. They are kept as-is (see [`CHANGELOG.md`](../CHANGELOG.md)).
 
 ## No OS versions are published
 
